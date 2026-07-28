@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import "leaflet/dist/leaflet.css";
+
+html,
+body {
+  height: 100%;
+  background-color: #14171f;
+  color: #edeae2;
+}
+
+/* Restyle Leaflet chrome to match the ink/brass palette instead of default blue/white */
+.leaflet-container {
+  background: #10131a;
+  font-family: var(--font-body), sans-serif;
+}
+
+.leaflet-control-zoom a {
+  background-color: #1c212c !important;
+  color: #b8933f !important;
+  border-color: #2a303d !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: #2a303d !important;
+}
+
+.leaflet-control-attribution {
+  background-color: rgba(20, 23, 31, 0.7) !important;
+  color: #6b7280 !important;
+}
+
+.leaflet-control-attribution a {
+  color: #b8933f !important;
+}
+
+/* Thread line animation used to connect the divergence pin to the consequence stream */
+@keyframes thread-draw {
+  from {
+    stroke-dashoffset: 400;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.thread-path {
+  stroke-dasharray: 400;
+  animation: thread-draw 1.2s ease-out forwards;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #14171f;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a303d;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3a4150;
+}

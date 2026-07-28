@@ -1,0 +1,83 @@
+{
+  "scenario": {
+    "id": "1453-england-wins",
+    "divergenceYear": 1453,
+    "divergenceLocation": "France",
+    "rawPrompt": "England wins the Hundred Years' War",
+    "interpretedStatement": "In 1453, the Lancastrian monarchy under Henry VI decisively defeats Charles VII's coalition at Castillon, retains control of Paris, Normandy, and Guyenne, and is recognized by Burgundy as holding both crowns. Scattered Valois resistance continues in the south but without a unifying claimant.",
+    "simulationEnd": 1550
+  },
+  "events": [
+    {
+      "id": "e1",
+      "year": 1453,
+      "title": "Battle of Castillon reversed",
+      "description": "English artillery and reinforcements hold the field. Jean Bureau's cannon corps is broken before it can consolidate French gains. Charles VII's field army is destroyed.",
+      "confidence": "moderate",
+      "affectedPolities": ["england", "france_valois"],
+      "causedBy": ["divergence"]
+    },
+    {
+      "id": "e2",
+      "year": 1455,
+      "title": "Lancastrian authority strengthens",
+      "description": "The military victory reduces the immediate legitimacy crisis around Henry VI's rule, delaying the succession disputes that historically fed the Wars of the Roses.",
+      "confidence": "moderate",
+      "affectedPolities": ["england"],
+      "causedBy": ["e1"]
+    },
+    {
+      "id": "e3",
+      "year": 1458,
+      "title": "Aristocratic rebellion in southern France",
+      "description": "Direct English taxation of formerly Valois territory provokes coordinated resistance among Languedoc nobility, who refuse to recognize the dual monarchy.",
+      "confidence": "high",
+      "affectedPolities": ["france_valois", "england"],
+      "causedBy": ["e1"]
+    },
+    {
+      "id": "e4",
+      "year": 1461,
+      "title": "Burgundy reconsiders its alliance",
+      "description": "Philip the Good calculates that a unified Anglo-French crown is a greater long-term threat to Burgundian independence than a weakened, divided Valois rump.",
+      "confidence": "moderate",
+      "affectedPolities": ["burgundy", "england"],
+      "causedBy": ["e2", "e3"]
+    },
+    {
+      "id": "e5",
+      "year": 1470,
+      "title": "Delayed Wars of the Roses",
+      "description": "Without the humiliation of losing France, Yorkist claims against Henry VI's line find less traction — dynastic conflict in England is postponed but not eliminated, as underlying succession weaknesses remain.",
+      "confidence": "low",
+      "affectedPolities": ["england"],
+      "causedBy": ["e2"]
+    }
+  ],
+  "branches": [
+    {
+      "id": "b1",
+      "label": "Anglo-French composite monarchy stabilizes",
+      "probability": 0.42,
+      "summary": "England governs through existing French institutions rather than replacing them, buying enough legitimacy to hold the union together into the 1500s."
+    },
+    {
+      "id": "b2",
+      "label": "Valois restoration from the south",
+      "probability": 0.33,
+      "summary": "A surviving Valois claimant rallies Languedoc and Burgundy shifts support away from England once occupation costs rise."
+    },
+    {
+      "id": "b3",
+      "label": "France fragments into regional lordships",
+      "probability": 0.16,
+      "summary": "Neither crown can fully pacify the country; real power devolves to regional nobility in a pattern closer to the Empire than a unified kingdom."
+    },
+    {
+      "id": "b4",
+      "label": "English overextension triggers dynastic collapse",
+      "probability": 0.09,
+      "summary": "The financial and military burden of holding France bankrupts the English crown, reviving the succession crisis in sharper form."
+    }
+  ]
+}

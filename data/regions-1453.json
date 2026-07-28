@@ -1,0 +1,145 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "england",
+        "name": "Kingdom of England",
+        "ruler": "Henry VI",
+        "dynasty": "Lancaster",
+        "color": "#6B7FB8"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-5.7,50.0],[-5.7,55.8],[1.8,55.8],[1.8,50.0],[-5.7,50.0]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "france_valois",
+        "name": "Kingdom of France (Valois)",
+        "ruler": "Charles VII",
+        "dynasty": "Valois",
+        "color": "#7A9C6E"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-1.8,43.5],[-1.8,49.0],[5.0,49.0],[7.2,47.0],[4.0,43.5],[-1.8,43.5]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "english_france",
+        "name": "English France (Normandy, Guyenne)",
+        "ruler": "Henry VI (as claimant)",
+        "dynasty": "Lancaster",
+        "color": "#8FA0C7"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-1.8,49.0],[-1.8,49.6],[1.5,50.4],[2.5,49.0],[-0.5,44.6],[-1.8,45.0],[-1.8,49.0]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "burgundy",
+        "name": "Duchy of Burgundy",
+        "ruler": "Philip the Good",
+        "dynasty": "Valois-Burgundy",
+        "color": "#B8933F"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[3.0,49.5],[3.0,51.6],[6.5,51.6],[6.0,47.0],[4.2,47.0],[3.0,49.5]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "brittany",
+        "name": "Duchy of Brittany",
+        "ruler": "Peter II",
+        "dynasty": "Montfort",
+        "color": "#A0754A"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-4.8,47.2],[-4.8,48.9],[-1.0,48.9],[-1.0,47.2],[-4.8,47.2]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "scotland",
+        "name": "Kingdom of Scotland",
+        "ruler": "James II",
+        "dynasty": "Stewart",
+        "color": "#5C7A8A"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-7.5,55.8],[-7.5,60.8],[-1.0,60.8],[-1.0,55.8],[-7.5,55.8]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "castile",
+        "name": "Crown of Castile",
+        "ruler": "John II",
+        "dynasty": "Trastámara",
+        "color": "#9C5A4A"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-9.5,36.0],[-9.5,43.5],[-1.8,43.5],[-1.0,38.0],[-6.0,36.0],[-9.5,36.0]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "aragon",
+        "name": "Crown of Aragon",
+        "ruler": "Alfonso V",
+        "dynasty": "Trastámara",
+        "color": "#B87A4A"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-1.8,38.0],[-1.8,43.5],[3.3,42.5],[0.2,38.5],[-1.8,38.0]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "hre",
+        "name": "Holy Roman Empire",
+        "ruler": "Frederick III",
+        "dynasty": "Habsburg",
+        "color": "#8A8272"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[6.0,47.0],[6.0,54.8],[15.5,54.8],[15.5,47.5],[10.0,45.8],[6.0,47.0]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ottoman",
+        "name": "Ottoman Empire",
+        "ruler": "Mehmed II",
+        "dynasty": "Osman",
+        "color": "#7A4A4A"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[19.0,38.0],[19.0,43.5],[29.5,43.0],[35.0,38.5],[27.0,36.0],[19.0,38.0]]]
+      }
+    }
+  ]
+}
