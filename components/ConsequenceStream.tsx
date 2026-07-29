@@ -9,10 +9,10 @@ interface ConsequenceStreamProps {
   onSelectEvent?: (event: ConsequenceEvent) => void;
 }
 
-const confidenceColor: Record<Confidence, string> = {
-  high: "bg-confidence-high",
-  moderate: "bg-confidence-moderate",
-  low: "bg-confidence-low",
+const confidenceBorder: Record<Confidence, string> = {
+  high: "border-l-confidence-high",
+  moderate: "border-l-confidence-moderate",
+  low: "border-l-confidence-low",
 };
 
 const confidenceLabel: Record<Confidence, string> = {
@@ -29,91 +29,47 @@ export default function ConsequenceStream({
 }: ConsequenceStreamProps) {
   const visible = events
     .filter((e) => e.year <= currentYear)
-    .sort((a, b) => a.year - b.year);
+    .sort((a, b) => b.year - a.year); // most recent first — rail reads top-down as "latest news"
+
+  const topBranch = branches.slice().sort((a, b) => b.probability - a.probability)[0];
 
   return (
-    <aside className="flex w-96 shrink-0 flex-col border-l border-ink-line bg-ink-rail">
-      <div className="border-b border-ink-line px-6 py-4">
-        <p className="font-mono text-xs uppercase tracking-widest text-brass/70">
-          Consequence stream
-        </p>
-      </div>
-
-      <div className="flex-1 overflow-y-auto px-6 py-4">
-        {visible.length === 0 && (
-          <p className="text-sm text-ivory/40">
-            No consequences yet — press play or scrub forward.
-          </p>
-        )}
-
-        <div className="relative flex flex-col">
-          {/* the connecting thread */}
-          <div
-            className="absolute bottom-4 left-[7px] top-4 w-px bg-gradient-to-b from-brass/70 via-brass/30 to-transparent"
-            aria-hidden
-          />
-
-          {visible.map((event) => (
-            <button
-              key={event.id}
-              onClick={() => onSelectEvent?.(event)}
-              className="group relative flex gap-4 pb-6 text-left last:pb-0"
-            >
-              <div className="relative mt-1.5 flex shrink-0 flex-col items-center">
-                <span
-                  className={`h-3.5 w-3.5 rounded-full ring-4 ring-ink-rail ${confidenceColor[event.confidence]}`}
-                />
-              </div>
-              <div className="flex-1">
-                <div className="flex items-baseline gap-2">
-                  <span className="font-mono text-xs text-brass-bright">
-                    {event.year}
-                  </span>
-                  <span
-                    className={`text-[10px] font-medium uppercase tracking-wide text-ivory/40`}
-                  >
-                    {confidenceLabel[event.confidence]}
-                  </span>
-                </div>
-                <p className="mt-0.5 font-display text-base font-medium text-ivory group-hover:text-brass-bright">
-                  {event.title}
-                </p>
-                <p className="mt-1 text-sm leading-relaxed text-ivory/60">
-                  {event.description}
-                </p>
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {branches.length > 0 && (
-        <div className="border-t border-ink-line px-6 py-4">
-          <p className="mb-3 font-mono text-xs uppercase tracking-widest text-brass/70">
-            Branching futures
-          </p>
-          <div className="flex flex-col gap-2">
-            {branches
-              .slice()
-              .sort((a, b) => b.probability - a.probability)
-              .map((branch) => (
-                <div key={branch.id} className="rounded-md bg-ink-panel/60 p-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-ivory">
-                      {branch.label}
-                    </span>
-                    <span className="font-mono text-xs text-brass-bright">
-                      {Math.round(branch.probability * 100)}%
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-ivory/50">
-                    {branch.summary}
-                  </p>
-                </div>
-              ))}
-          </div>
+    <div className="absolute right-4 top-[72px] bottom-[76px] z-[500] w-64 overflow-y-auto">
+      {visible.length === 0 && (
+        <div className="rounded-xl bg-surface-card/90 p-3 text-xs text-muted shadow-lg backdrop-blur-md">
+          Press play or scrub the timeline to see consequences unfold.
         </div>
       )}
-    </aside>
+
+      <div className="flex flex-col gap-2">
+        {visible.map((event) => (
+          <button
+            key={event.id}
+            onClick={() => onSelectEvent?.(event)}
+            className={`rounded-lg border-l-[3px] bg-surface-card/95 p-2.5 text-left text-xs shadow-md backdrop-blur-md transition hover:shadow-lg ${confidenceBorder[event.confidence]}`}
+          >
+            <div className="flex items-baseline justify-between">
+              <span className="font-mono text-[10px] font-bold text-accent">{event.year}</span>
+              <span className="text-[9px] uppercase tracking-wide text-muted">
+                {confidenceLabel[event.confidence]}
+              </span>
+            </div>
+            <p className="mt-0.5 font-display text-[13px] font-bold text-ink">{event.title}</p>
+          </button>
+        ))}
+
+        {topBranch && (
+          <div className="mt-1 rounded-lg border-l-[3px] border-l-confidence-moderate bg-surface-card/95 p-2.5 text-xs shadow-md backdrop-blur-md">
+            <div className="flex items-baseline justify-between">
+              <span className="font-mono text-[10px] font-bold text-confidence-moderate">
+                {Math.round(topBranch.probability * 100)}%
+              </span>
+              <span className="text-[9px] uppercase tracking-wide text-muted">Most likely branch</span>
+            </div>
+            <p className="mt-0.5 font-display text-[13px] font-bold text-ink">{topBranch.label}</p>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

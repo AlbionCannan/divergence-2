@@ -6,16 +6,16 @@ import type { FeatureCollection } from "geojson";
 import Timeline from "@/components/Timeline";
 import InterventionPanel from "@/components/InterventionPanel";
 import ConsequenceStream from "@/components/ConsequenceStream";
+import LayerToggle from "@/components/LayerToggle";
 import type { ConsequenceEvent, Branch, WorldState, Polity } from "@/lib/types";
 
 import regionsData from "@/data/regions-1453.json";
 import seed from "@/data/scenario-1453-england-wins.json";
 
-// Leaflet touches `window`, so the map must never render on the server.
 const HistoryMap = dynamic(() => import("@/components/HistoryMap"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full items-center justify-center text-ivory/30">
+    <div className="flex h-full items-center justify-center bg-ocean text-ink/40">
       Loading map…
     </div>
   ),
@@ -30,14 +30,14 @@ export default function Home() {
   const [interpretedStatement, setInterpretedStatement] = useState(
     seed.scenario.interpretedStatement
   );
-  const [events, setEvents] = useState<ConsequenceEvent[]>(
-    seed.events as ConsequenceEvent[]
-  );
-  const [branches, setBranches] = useState<Branch[]>(
-    seed.branches as Branch[]
-  );
+  const [events, setEvents] = useState<ConsequenceEvent[]>(seed.events as ConsequenceEvent[]);
+  const [branches, setBranches] = useState<Branch[]>(seed.branches as Branch[]);
   const [selectedPolity, setSelectedPolity] = useState<Polity | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const [showBorders, setShowBorders] = useState(true);
+  const [showLabels, setShowLabels] = useState(false);
+  const [showAltHistory, setShowAltHistory] = useState(true);
 
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -84,8 +84,6 @@ export default function Home() {
       const data = await res.json();
 
       if (!res.ok) {
-        // Fall back to the pre-authored seed chain so the demo still works
-        // without an API key configured — but tell the user why.
         setErrorMessage(data.error ?? "Simulation failed.");
         return;
       }
@@ -113,55 +111,62 @@ export default function Home() {
   }
 
   return (
-    <main className="flex h-screen flex-col overflow-hidden">
-      <header className="flex items-center justify-between border-b border-ink-line bg-ink-rail px-6 py-3">
-        <div className="flex items-baseline gap-3">
-          <h1 className="font-display text-xl font-semibold tracking-tight text-ivory">
+    <main className="relative h-screen w-screen overflow-hidden">
+      <HistoryMap
+        year={currentYear}
+        altHistoryRegions={regionsData as FeatureCollection}
+        divergencePoint={DIVERGENCE_POINT}
+        onSelectPolity={setSelectedPolity}
+        showBorders={showBorders}
+        showLabels={showLabels}
+        showAltHistory={showAltHistory}
+      />
+
+      <div className="absolute top-0 left-0 right-0 z-[500] flex h-14 items-center justify-between border-b border-surface-line/60 bg-surface-card/90 px-5 backdrop-blur-md">
+        <div className="flex items-baseline gap-2.5">
+          <h1 className="font-display text-base font-extrabold tracking-tight text-ink">
             Divergence
           </h1>
-          <span className="font-mono text-xs text-ivory/40">
+          <span className="hidden text-[11px] text-muted sm:inline">
             an interactive causal simulator for history
           </span>
         </div>
-        {selectedPolity && (
-          <div className="font-mono text-xs text-ivory/50">
-            {selectedPolity.name} · {selectedPolity.ruler}
-          </div>
-        )}
-      </header>
+        <div className="rounded-full bg-accent-soft px-3 py-1.5 text-xs font-bold text-accent">
+          {seed.scenario.divergenceYear} · {seed.scenario.divergenceLocation}
+        </div>
+      </div>
 
       {errorMessage && (
-        <div className="border-b border-confidence-low/40 bg-confidence-low/10 px-6 py-2 text-sm text-confidence-low">
+        <div className="absolute left-1/2 top-16 z-[500] -translate-x-1/2 rounded-lg bg-white px-4 py-2 text-sm text-confidence-low shadow-lg">
           {errorMessage}
         </div>
       )}
 
-      <div className="flex flex-1 overflow-hidden">
-        <InterventionPanel
-          divergenceYear={seed.scenario.divergenceYear}
-          location={seed.scenario.divergenceLocation}
-          rawPrompt={seed.scenario.rawPrompt}
-          interpretedStatement={interpretedStatement}
-          isSimulating={isSimulating}
-          onSimulate={handleSimulate}
-          onEditInterpretation={setInterpretedStatement}
-        />
+      <InterventionPanel
+        divergenceYear={seed.scenario.divergenceYear}
+        location={seed.scenario.divergenceLocation}
+        rawPrompt={seed.scenario.rawPrompt}
+        interpretedStatement={interpretedStatement}
+        isSimulating={isSimulating}
+        onSimulate={handleSimulate}
+        onEditInterpretation={setInterpretedStatement}
+      />
 
-        <div className="relative flex-1">
-          <HistoryMap
-            year={currentYear}
-            altHistoryRegions={regionsData as FeatureCollection}
-            divergencePoint={DIVERGENCE_POINT}
-            onSelectPolity={setSelectedPolity}
-          />
-        </div>
+      <ConsequenceStream
+        events={events}
+        branches={branches}
+        currentYear={currentYear}
+        onSelectEvent={() => {}}
+      />
 
-        <ConsequenceStream
-          events={events}
-          branches={branches}
-          currentYear={currentYear}
-        />
-      </div>
+      <LayerToggle
+        showBorders={showBorders}
+        showLabels={showLabels}
+        showAltHistory={showAltHistory}
+        onToggleBorders={() => setShowBorders((v) => !v)}
+        onToggleLabels={() => setShowLabels((v) => !v)}
+        onToggleAltHistory={() => setShowAltHistory((v) => !v)}
+      />
 
       <Timeline
         startYear={seed.scenario.divergenceYear}

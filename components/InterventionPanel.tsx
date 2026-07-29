@@ -22,67 +22,75 @@ export default function InterventionPanel({
   onEditInterpretation,
 }: InterventionPanelProps) {
   const [draft, setDraft] = useState(rawPrompt);
+  const [expanded, setExpanded] = useState(false);
   const [editingInterpretation, setEditingInterpretation] = useState(false);
 
   return (
-    <aside className="flex w-80 shrink-0 flex-col gap-6 border-r border-ink-line bg-ink-rail p-6">
-      <div>
-        <p className="font-mono text-xs uppercase tracking-widest text-brass/70">
-          Divergence
-        </p>
-        <p className="mt-1 font-display text-2xl font-medium text-ivory">
-          {divergenceYear} · {location}
-        </p>
-      </div>
+    <div className="absolute left-4 top-[72px] z-[500] w-72 rounded-xl bg-surface-card/95 p-4 text-sm text-ink shadow-lg backdrop-blur-md">
+      <p className="font-mono text-[10px] uppercase tracking-widest text-muted">
+        {divergenceYear} · {location}
+      </p>
+      <p className="mt-0.5 font-display text-base font-extrabold leading-snug">
+        {rawPrompt}
+      </p>
 
-      <div className="flex flex-col gap-2">
-        <label className="font-mono text-xs uppercase tracking-widest text-ivory/50">
-          Your intervention
-        </label>
-        <textarea
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          rows={3}
-          className="resize-none rounded-md border border-ink-line bg-ink-panel px-3 py-2 text-sm text-ivory placeholder:text-ivory/30 focus:border-brass focus:outline-none"
-          placeholder="e.g. England decisively wins the Hundred Years' War"
-        />
-      </div>
-
-      {interpretedStatement && (
-        <div className="flex flex-col gap-2 rounded-md border border-brass-dim/40 bg-ink-panel/60 p-3">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-xs uppercase tracking-widest text-brass/70">
-              This means
-            </span>
-            <button
-              onClick={() => setEditingInterpretation((v) => !v)}
-              className="text-xs text-ivory/50 underline decoration-dotted hover:text-brass"
-            >
-              {editingInterpretation ? "done" : "edit"}
-            </button>
-          </div>
-          {editingInterpretation ? (
+      {expanded ? (
+        <>
+          <div className="mt-3 flex flex-col gap-2">
+            <label className="font-mono text-[10px] uppercase tracking-widest text-muted">
+              Your intervention
+            </label>
             <textarea
-              value={interpretedStatement}
-              onChange={(e) => onEditInterpretation(e.target.value)}
-              rows={5}
-              className="resize-none rounded border border-ink-line bg-ink px-2 py-1 text-sm text-ivory focus:border-brass focus:outline-none"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              rows={2}
+              className="resize-none rounded-lg border border-surface-line bg-white px-2.5 py-2 text-xs text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+              placeholder="e.g. England decisively wins the Hundred Years' War"
             />
-          ) : (
-            <p className="text-sm leading-relaxed text-ivory/80">
-              {interpretedStatement}
-            </p>
-          )}
-        </div>
-      )}
+          </div>
 
-      <button
-        onClick={() => onSimulate(draft)}
-        disabled={isSimulating || draft.trim().length === 0}
-        className="mt-auto rounded-md bg-brass px-4 py-2.5 font-medium text-ink transition hover:bg-brass-bright disabled:cursor-not-allowed disabled:opacity-40"
-      >
-        {isSimulating ? "Simulating…" : "Simulate"}
-      </button>
-    </aside>
+          {interpretedStatement && (
+            <div className="mt-3 flex flex-col gap-1.5 rounded-lg border border-surface-line bg-accent-soft/60 p-2.5">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-accent">
+                  This means
+                </span>
+                <button
+                  onClick={() => setEditingInterpretation((v) => !v)}
+                  className="text-[10px] text-muted underline decoration-dotted hover:text-accent"
+                >
+                  {editingInterpretation ? "done" : "edit"}
+                </button>
+              </div>
+              {editingInterpretation ? (
+                <textarea
+                  value={interpretedStatement}
+                  onChange={(e) => onEditInterpretation(e.target.value)}
+                  rows={4}
+                  className="resize-none rounded border border-surface-line bg-white px-2 py-1 text-xs text-ink focus:border-accent focus:outline-none"
+                />
+              ) : (
+                <p className="text-xs leading-relaxed text-ink/80">{interpretedStatement}</p>
+              )}
+            </div>
+          )}
+
+          <button
+            onClick={() => onSimulate(draft)}
+            disabled={isSimulating || draft.trim().length === 0}
+            className="mt-3 w-full rounded-lg bg-accent px-3 py-2 text-xs font-bold text-white transition hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {isSimulating ? "Simulating…" : "Simulate →"}
+          </button>
+        </>
+      ) : (
+        <button
+          onClick={() => setExpanded(true)}
+          className="mt-2 text-xs font-semibold text-accent hover:underline"
+        >
+          Edit intervention →
+        </button>
+      )}
+    </div>
   );
 }

@@ -20,54 +20,40 @@ export default function Timeline({
   const span = endYear - startYear;
   const progress = ((currentYear - startYear) / span) * 100;
 
-  // Century tick marks
-  const ticks: number[] = [];
-  for (let y = Math.ceil(startYear / 25) * 25; y <= endYear; y += 25) {
-    ticks.push(y);
-  }
-
   return (
-    <div className="flex items-center gap-4 border-t border-ink-line bg-ink-rail px-6 py-4">
+    <div className="absolute bottom-0 left-0 right-0 z-[500] flex h-[60px] items-center gap-4 bg-surface-card/90 px-5 backdrop-blur-md">
       <button
         onClick={onTogglePlay}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brass-dim bg-ink-panel text-brass transition hover:border-brass hover:text-brass-bright"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white transition hover:bg-accent/90"
         aria-label={isPlaying ? "Pause simulation" : "Play simulation"}
       >
         {isPlaying ? (
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+          <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor">
             <rect x="2" y="1" width="3.5" height="12" />
             <rect x="8.5" y="1" width="3.5" height="12" />
           </svg>
         ) : (
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+          <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor">
             <path d="M2 1L13 7L2 13V1Z" />
           </svg>
         )}
       </button>
 
       <div className="relative flex-1">
-        <div className="relative h-1.5 rounded-full bg-ink-line">
-          <div
-            className="absolute h-1.5 rounded-full bg-brass"
-            style={{ width: `${progress}%` }}
-          />
+        <div className="relative h-1 rounded-full bg-surface-line">
+          <div className="absolute h-1 rounded-full bg-accent" style={{ width: `${progress}%` }} />
           <input
             type="range"
             min={startYear}
             max={endYear}
             value={currentYear}
             onChange={(e) => onScrub(Number(e.target.value))}
-            className="absolute inset-0 h-1.5 w-full cursor-pointer appearance-none bg-transparent [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-ink [&::-webkit-slider-thumb]:bg-brass-bright"
+            className="absolute inset-0 h-1 w-full cursor-pointer appearance-none bg-transparent [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-accent [&::-webkit-slider-thumb]:shadow-md"
           />
-        </div>
-        <div className="mt-2 flex justify-between text-xs font-mono text-ivory/40">
-          {ticks.map((tick) => (
-            <span key={tick}>{tick}</span>
-          ))}
         </div>
       </div>
 
-      <div className="w-16 shrink-0 text-right font-mono text-lg font-medium text-brass-bright">
+      <div className="w-14 shrink-0 text-right font-display text-base font-extrabold text-ink">
         {currentYear}
       </div>
     </div>

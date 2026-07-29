@@ -9,9 +9,12 @@ import { colorForName } from "@/lib/historicalBasemaps";
 
 interface HistoryMapProps {
   year: number;
-  altHistoryRegions: FeatureCollection; // the simulated/divergent polities
+  altHistoryRegions: FeatureCollection;
   divergencePoint?: { lat: number; lng: number; label: string } | null;
   onSelectPolity?: (polity: Polity) => void;
+  showBorders?: boolean;
+  showLabels?: boolean;
+  showAltHistory?: boolean;
 }
 
 interface SnapshotResponse {
@@ -26,15 +29,14 @@ const divergenceIcon = divIcon({
     width: 14px;
     height: 14px;
     border-radius: 999px;
-    background: #D4AF5C;
-    box-shadow: 0 0 0 4px rgba(212,175,92,0.25), 0 0 12px rgba(212,175,92,0.8);
-    border: 2px solid #14171F;
+    background: #3A6DF0;
+    box-shadow: 0 0 0 4px rgba(58,109,240,0.2), 0 0 12px rgba(58,109,240,0.6);
+    border: 2px solid white;
   "></div>`,
   iconSize: [14, 14],
   iconAnchor: [7, 7],
 });
 
-// Keeps the map's view fixed even as GeoJSON layers are swapped underneath it.
 function StableView({ center }: { center: [number, number] }) {
   const map = useMap();
   useEffect(() => {
@@ -48,6 +50,9 @@ export default function HistoryMap({
   altHistoryRegions,
   divergencePoint,
   onSelectPolity,
+  showBorders = true,
+  showLabels = false,
+  showAltHistory = true,
 }: HistoryMapProps) {
   const [snapshot, setSnapshot] = useState<SnapshotResponse | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -86,26 +91,37 @@ export default function HistoryMap({
       "unknown";
     return {
       fillColor: colorForName(name),
-      fillOpacity: 0.5 * opacity,
-      weight: 0.75,
-      color: "#14171F",
-      opacity: 0.8 * opacity,
+      fillOpacity: 0.85 * opacity,
+      weight: showBorders ? 1.5 : 0,
+      color: "#FFFFFF",
+      opacity: showBorders ? opacity : 0,
     };
   };
 
-  // The alt-history overlay is drawn with a distinct gold-dashed treatment
-  // so it always reads as "this is the simulated divergence", never
-  // confusable with the real base map underneath it.
   const altStyle = (feature?: Feature) => {
-    const color = (feature?.properties as { color?: string })?.color ?? "#B8933F";
+    const color = (feature?.properties as { color?: string })?.color ?? "#D1A23E";
     return {
       fillColor: color,
-      fillOpacity: 0.65,
-      weight: 2,
-      color: "#D4AF5C",
-      dashArray: "5 4",
-      opacity: 0.95,
+      fillOpacity: 0.75,
+      weight: 2.5,
+      color: "#D1A23E",
+      dashArray: "6 4",
+      opacity: 1,
     };
+  };
+
+  const bindLabel = (feature: Feature, layer: any, name: string, sublabel?: string) => {
+    if (showLabels) {
+      layer.bindTooltip(sublabel ? `<strong>${name}</strong><br/>${sublabel}` : `<strong>${name}</strong>`, {
+        permanent: true,
+        direction: "center",
+        className: "region-permanent-label",
+      });
+    } else {
+      layer.bindTooltip(sublabel ? `<strong>${name}</strong><br/>${sublabel}` : `<strong>${name}</strong>`, {
+        sticky: true,
+      });
+    }
   };
 
   return (
@@ -115,7 +131,7 @@ export default function HistoryMap({
       minZoom={3}
       maxZoom={8}
       scrollWheelZoom
-      style={{ height: "100%", width: "100%", background: "#10131A" }}
+      style={{ height: "100%", width: "100%", background: "#B9D4E0" }}
       attributionControl={false}
     >
       <StableView center={[47.5, 3.0]} />
@@ -123,7 +139,7 @@ export default function HistoryMap({
       {snapshot && (
         <>
           <GeoJSON
-            key={`before-${snapshot.before.year}`}
+            key={`before-${snapshot.before.year}-${showBorders}-${showLabels}`}
             data={snapshot.before.data}
             style={baseStyle(1 - snapshot.t)}
             onEachFeature={(feature, layer) => {
@@ -131,13 +147,11 @@ export default function HistoryMap({
                 (feature.properties as any)?.NAME ??
                 (feature.properties as any)?.name ??
                 "Unknown region";
-              layer.bindTooltip(`<strong>${name}</strong><br/>c. ${snapshot.before.year}`, {
-                sticky: true,
-              });
+              bindLabel(feature, layer, name, `c. ${snapshot.before.year}`);
             }}
           />
           <GeoJSON
-            key={`after-${snapshot.after.year}`}
+            key={`after-${snapshot.after.year}-${showBorders}-${showLabels}`}
             data={snapshot.after.data}
             style={baseStyle(snapshot.t)}
             onEachFeature={(feature, layer) => {
@@ -145,30 +159,27 @@ export default function HistoryMap({
                 (feature.properties as any)?.NAME ??
                 (feature.properties as any)?.name ??
                 "Unknown region";
-              layer.bindTooltip(`<strong>${name}</strong><br/>c. ${snapshot.after.year}`, {
-                sticky: true,
-              });
+              bindLabel(feature, layer, name, `c. ${snapshot.after.year}`);
             }}
           />
         </>
       )}
 
-      <GeoJSON
-        key="alt-history"
-        data={altHistoryRegions}
-        style={altStyle}
-        onEachFeature={(feature, layer) => {
-          const props = feature.properties as Polity | undefined;
-          if (!props) return;
-          layer.bindTooltip(
-            `<strong>${props.name}</strong> <em>(simulated)</em><br/>${props.ruler} · House of ${props.dynasty}`,
-            { sticky: true }
-          );
-          layer.on("click", () => {
-            if (onSelectPolity) onSelectPolity(props);
-          });
-        }}
-      />
+      {showAltHistory && (
+        <GeoJSON
+          key={`alt-history-${showLabels}`}
+          data={altHistoryRegions}
+          style={altStyle}
+          onEachFeature={(feature, layer) => {
+            const props = feature.properties as Polity | undefined;
+            if (!props) return;
+            bindLabel(feature, layer, props.name, `${props.ruler} · simulated`);
+            layer.on("click", () => {
+              if (onSelectPolity) onSelectPolity(props);
+            });
+          }}
+        />
+      )}
 
       {divergencePoint && (
         <Marker position={[divergencePoint.lat, divergencePoint.lng]} icon={divergenceIcon}>
@@ -180,14 +191,16 @@ export default function HistoryMap({
         <div
           style={{
             position: "absolute",
-            bottom: 12,
-            left: 12,
+            bottom: 76,
+            left: "50%",
+            transform: "translateX(-50%)",
             zIndex: 1000,
-            background: "rgba(20,23,31,0.9)",
+            background: "rgba(255,255,255,0.95)",
             color: "#A64B3C",
-            padding: "6px 10px",
-            borderRadius: 6,
+            padding: "6px 12px",
+            borderRadius: 8,
             fontSize: 12,
+            boxShadow: "0 4px 14px rgba(0,0,0,0.12)",
           }}
         >
           {loadError}
@@ -197,11 +210,11 @@ export default function HistoryMap({
       <div
         style={{
           position: "absolute",
-          bottom: 8,
-          right: 8,
+          bottom: 68,
+          right: 12,
           zIndex: 1000,
-          background: "rgba(20,23,31,0.7)",
-          color: "#6b7280",
+          background: "rgba(255,255,255,0.75)",
+          color: "#6B7A8C",
           padding: "3px 8px",
           borderRadius: 4,
           fontSize: 10,

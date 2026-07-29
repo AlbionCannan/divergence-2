@@ -117,18 +117,18 @@ export async function fetchSnapshot(year: number): Promise<FeatureCollection> {
  * hue wheel, so the base map reads as "one considered illustration" instead
  * of a default GIS rainbow choropleth. */
 const BASE_MAP_PALETTE = [
-  "#6B7FB8", // slate blue
+  "#3E6E9E", // slate blue
   "#7A9C6E", // moss green
-  "#B8933F", // ochre
-  "#9C5A4A", // brick
+  "#D1A23E", // ochre gold
   "#5C7A8A", // teal-grey
-  "#8A7A9C", // dusty violet
-  "#A0754A", // umber
-  "#6E8A7A", // sage
-  "#8A8272", // taupe
-  "#7A6E8A", // muted plum
-  "#5C8A7A", // pine
-  "#9C8A5A", // olive gold
+  "#3E8C8C", // teal
+  "#B8933F", // brass gold
+  "#9C5A4A", // brick
+  "#7A5C9E", // muted violet
+  "#5C6B7A", // slate
+  "#8A6E5A", // umber
+  "#4A7A6E", // pine
+  "#8A7A3E", // olive gold
 ];
 
 export function colorForName(name: string): string {
